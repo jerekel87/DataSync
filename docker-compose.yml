@@ -1,0 +1,38 @@
+version: '3.8'
+
+# Local Postgres for BOTH:
+# - Control plane metadata (app_projects, migrations, encrypted secrets, audit, etc.)
+# - Mock simulator for "user project" Neon DBs (per-project schemas with real DDL/DML/inspection)
+#
+# Run: docker compose up -d
+# Then use the URLs in .env.local (see .env.example)
+#
+# You can also point CONTROL_PLANE_DATABASE_URL and MOCK_SIMULATOR_DATABASE_URL
+# at any other Postgres (Supabase local, Neon branch, Railway, etc.).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: datasync-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: datasync
+      POSTGRES_PASSWORD: datasync
+      POSTGRES_DB: datasync_control
+    ports:
+      - "5433:5432"
+    volumes:
+      - datasync_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datasync -d datasync_control"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    command: >
+      postgres
+      -c max_connections=200
+      -c shared_buffers=128MB
+
+volumes:
+  datasync_pg_data:
+    driver: local
