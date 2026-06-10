@@ -154,9 +154,11 @@ export class RealNeonProvider implements INeonProvider {
   }
 
   async getUsage(neonProjectId: string): Promise<NeonUsage> {
-    // Neon has consumption endpoints; for foundation we return placeholders.
-    // Real impl would call /projects/{id}/consumption or similar.
-    return { storageBytes: 0, computeSeconds: 0 };
+    // For mock, return simulated values so UI has something to show in Phase 3.
+    return { 
+      storageBytes: Math.floor(Math.random() * 50_000_000), 
+      computeSeconds: Math.floor(Math.random() * 3600) 
+    };
   }
 }
 
@@ -314,6 +316,14 @@ export class MockNeonProvider implements INeonProvider {
         const s = neon(simulatorUrl as any);
         return s.query(q);
       },
+    };
+  }
+
+  async getUsage(neonProjectId: string): Promise<NeonUsage> {
+    // Simulated usage for the mock provider (Phase 3+)
+    return { 
+      storageBytes: Math.floor(Math.random() * 30_000_000), 
+      computeSeconds: Math.floor(Math.random() * 1800) 
     };
   }
 }

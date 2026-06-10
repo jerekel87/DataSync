@@ -1,4 +1,4 @@
-import { getCurrentUserOrThrow, devLogin } from '@/lib/auth';
+import { getCurrentUserOrThrow } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { appProjects } from '@/db/schema';
 import { redirect } from 'next/navigation';
@@ -6,8 +6,7 @@ import { redirect } from 'next/navigation';
 export const dynamic = 'force-dynamic';
 
 export default async function NewProjectPage() {
-  let user = await getCurrentUserOrThrow().catch(() => null);
-  if (!user) user = await devLogin();
+  const user = await getCurrentUserOrThrow();
 
   async function createProject(formData: FormData) {
     'use server';
@@ -17,7 +16,7 @@ export default async function NewProjectPage() {
     const [proj] = await db
       .insert(appProjects)
       .values({
-        userId: user!.id,
+        userId: user.id,
         name,
         slug: slug || 'untitled',
         plan: 'free',

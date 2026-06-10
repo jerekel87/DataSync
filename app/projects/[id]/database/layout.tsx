@@ -4,12 +4,13 @@ import { appProjects, databaseInstances } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Database, Table, FileText, Key, Settings, Activity, Shield, HardDrive, AlertTriangle } from 'lucide-react';
+import { Database, Table, FileText, Key, Settings, Activity, Shield, HardDrive, AlertTriangle, Sparkles } from 'lucide-react';
 
 const TABS = [
   { href: '', label: 'Overview', icon: Database },
   { href: '/tables', label: 'Tables', icon: Table },
   { href: '/migrations', label: 'Migrations', icon: FileText },
+  { href: '/ai', label: 'AI Assistant', icon: Sparkles },
   { href: '/rows', label: 'Rows', icon: Table },
   { href: '/sql', label: 'SQL Editor', icon: FileText },
   { href: '/auth', label: 'Auth', icon: Key },

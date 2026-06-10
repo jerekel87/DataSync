@@ -62,6 +62,7 @@ Production-grade managed database system for app builders.
 - `npm run dev`
 - `npm run db:push` / `db:generate` / `db:studio`
 - `npm run verify:foundation`
+- `npm run verify:clone-integration` (Phase 6 smoke check for integration surface)
 - `npm test`
 
 ## Moving to Real Neon
@@ -70,13 +71,30 @@ Set `NEON_MOCK=false` + provide a real `NEON_API_KEY` (with project creation per
 
 ## Next (after foundation gate is verified)
 
-- Full rows browser + safe DML with audit
-- Real SQL editor (read + guarded write)
-- AI Database Agent (propose only, via guarded tools)
-- Supabase Storage buckets + file metadata table generator
-- Admin surfaces + usage tracking
-- Auth templates ("Add Login") that create profiles + RLS policies in the user's Neon DB
-- Example generated app connection code (server-only client + public envs)
-- Polish, error states, real-time status polling, branch preview for risky migrations, etc.
+See the full phased plan for making DataSync ready for a bolt.new clone app (including external integration surface, mini-blitz/WebContainer glue for live previews, real Supabase auth, AI agent, auth+storage templates, rows/SQL, usage, admin, production, and end-to-end clone host patterns):
 
-This codebase follows the complete architectural plan produced in plan mode. Do not cut corners on the core loop.
+**→ [BOLT_CLONE_READINESS_PHASES.md](./BOLT_CLONE_READINESS_PHASES.md)**
+
+High-level remaining items (now organized into 6 phases + cross-cutting):
+- External APIs + safe connection exposure + injection examples for a parent clone
+- Real Supabase auth swap (dev JWT is foundation-only)
+- Full rows browser + safe DML, guarded SQL editor
+- AI Database Agent (propose only, via guarded tools/migrations)
+- Supabase Storage + file metadata generator, auth templates ("Add Login" that create profiles + RLS in the user's Neon DB)
+- Admin surfaces + real usage tracking + delete lifecycle
+- Example generated app connection code (server-only client + public envs)
+- Phase 5: Auth templates ("Add Login"), Supabase Storage + metadata/RLS in user DB, RLS policy generator (implemented and working)
+- Polish, realtime, production (real Neon), full clone integration with the mini-blitz embed runtime
+
+The foundation (provisioning, encrypted secrets, migration engine with danger guards, schema inspector, audit, provider abstraction) is complete and verified.
+
+This codebase follows the complete architectural plan. Do not cut corners on the core loop: all user DB changes go through the migration engine; secrets are envelope-encrypted; applies are guarded.
+
+## Quick Links for Clone Integration Work
+- Phases & verification criteria: `BOLT_CLONE_READINESS_PHASES.md` (Phase 1 complete, Phase 2 started)
+- Core engine: `lib/migration-engine.ts`, `lib/providers/neon.ts`, `lib/schema-inspector.ts`, `lib/crypto.ts`
+- Public surface (Phase 1): `app/api/databases/create` + `.../[id]/connection-for-app`, `lib/connection-for-app.ts`
+- Auth (Phase 2): Supabase primary via `lib/supabase.ts` + `lib/auth.ts`. Login page at `/login`. `DEV_AUTH_ENABLED` gate.
+- Dashboard tabs (many are ready; some placeholders): `app/projects/[id]/database/*`
+- mini-blitz embed (runtime for previews): sibling `mini-blitz/advanced/src/embed/` (MiniBlitzHandle now exposes `writeFile` for Phase 6 DB injection; postMessageBridge) — see `examples/bolt-clone-host/README.md` for full wiring.
+- Full end-to-end clone host example: `examples/bolt-clone-host/README.md` (Phase 6) — demonstrates API calls, MiniBlitzEmbed + writeFile injection of server-only DB clients, shared Supabase auth, "Manage DB" deep links, auth/storage templates, etc.

@@ -17,14 +17,14 @@ export async function middleware(request: NextRequest) {
 
   const user = await getCurrentUser();
 
-  if (!user && (pathname.startsWith('/dashboard') || pathname.startsWith('/projects'))) {
-    // During foundation: auto "log in" the dev user so everything just works.
-    // In real life this would redirect to a real login page.
-    const res = NextResponse.next();
-    // We can't easily set cookie from middleware without the full token here,
-    // so we rely on the /api/dev-login or a dev auto-login component.
-    // For now just continue; pages will call devLogin if needed.
-    return res;
+  const isProtected = pathname.startsWith('/dashboard') || pathname.startsWith('/projects');
+
+  if (!user && isProtected) {
+    // Phase 2+: Require real auth (Supabase session from clone or direct login).
+    // When DEV_AUTH_ENABLED=true (default for foundation), the /login page will offer a dev login button.
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('returnTo', pathname + request.nextUrl.search);
+    return NextResponse.redirect(loginUrl);
   }
 
   return NextResponse.next();

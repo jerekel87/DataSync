@@ -2,6 +2,7 @@ import { getDatabaseForProject } from '@/app/actions/database';
 import { CreateDatabaseButton } from '@/components/database/CreateDatabaseButton';
 import { db, ensureControlPlaneReady } from '@/lib/db';
 import { migrations } from '@/db/schema';
+import { inspectSchema } from '@/lib/schema-inspector';
 import { eq, desc } from 'drizzle-orm';
 import Link from 'next/link';
 
@@ -31,6 +32,17 @@ export default async function DatabaseOverview({ params }: { params: Promise<{ i
         .limit(5)
     : [];
 
+  let schemaInfo: { tableCount: number; totalRows: number } | null = null;
+  if (inst) {
+    try {
+      const snap = await inspectSchema(inst.id);
+      schemaInfo = {
+        tableCount: snap.tables.length,
+        totalRows: snap.tables.reduce((sum, t) => sum + (t.rowCount || 0), 0),
+      };
+    } catch {}
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
@@ -55,7 +67,7 @@ export default async function DatabaseOverview({ params }: { params: Promise<{ i
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="card p-5">
               <div className="text-xs text-[#71717a] mb-1">STATUS</div>
               <div className={`text-lg font-medium badge badge-${inst.status} inline-block`}>{inst.status}</div>
@@ -71,6 +83,13 @@ export default async function DatabaseOverview({ params }: { params: Promise<{ i
               <div className="font-mono text-sm">{inst.host || 'simulator'} / {inst.databaseName || 'neondb'}</div>
               <div className="text-xs text-[#71717a] mt-1">Role: {inst.roleName || 'datasync'}</div>
             </div>
+            {schemaInfo && (
+              <div className="card p-5">
+                <div className="text-xs text-[#71717a] mb-1">SCHEMA</div>
+                <div className="text-lg font-medium">{schemaInfo.tableCount} tables</div>
+                <div className="text-xs text-[#71717a] mt-1">{schemaInfo.totalRows} total rows</div>
+              </div>
+            )}
           </div>
 
           <div className="card p-6">

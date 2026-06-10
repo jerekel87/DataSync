@@ -1,4 +1,4 @@
-import { getCurrentUser, devLogin } from '@/lib/auth';
+import { getCurrentUserOrThrow } from '@/lib/auth';
 import { db, ensureControlPlaneReady } from '@/lib/db';
 import { appProjects, databaseInstances } from '@/db/schema';
 import { eq } from 'drizzle-orm';
@@ -7,10 +7,7 @@ import { CreateDatabaseButton } from '@/components/database/CreateDatabaseButton
 import { Database, Plus, AlertTriangle } from 'lucide-react';
 
 export default async function DashboardPage() {
-  let user = await getCurrentUser();
-  if (!user) {
-    user = await devLogin();
-  }
+  const user = await getCurrentUserOrThrow();
 
   // Check control plane connectivity early and show nice setup guidance if missing
   let controlPlaneReady = true;

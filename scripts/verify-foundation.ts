@@ -70,7 +70,7 @@ async function testDbFlow() {
   const { inspectSchema } = await import('../lib/schema-inspector.ts');
   const { eq } = await import('drizzle-orm');
 
-  // 1. Project
+  // 1. Project (uses 'dev-user-1' for test isolation; in real Supabase runs this would be a real user id from ensureLocalUserFromSupabase)
   const [proj] = await db
     .insert(appProjects)
     .values({ userId: 'dev-user-1', name: 'Verify App', slug: 'verify-app' })
